@@ -7,9 +7,12 @@ const post = { title: 'Gestão & pessoas', slug: 'gestao', publishedAt: '2026-09
 describe('welcome email', () => {
   it('renders the supplied identity, safe personalization and dated article links', () => {
     const message = buildWelcomeEmail({ name: '<Rafael>', posts: [post] })
-    expect(message.html).toContain('#e1e6ef')
+    expect(message.html).toContain('#5A6471')
+    expect(message.html).toContain('#F7114C')
     expect(message.html).toContain('#ffe978')
     expect(message.html).toContain('border-radius:14px')
+    expect(message.html).not.toMatch(/style="[^"]*font-family:"/)
+    expect(message.html).toContain('otimiza-email-logo-branco.png')
     expect(message.html).toContain('inspire-email-logo.png')
     expect(message.html).toContain('Olá, &lt;Rafael&gt;!')
     expect(message.html).toContain('/2026/09/10/gestao')
