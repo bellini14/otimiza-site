@@ -6,6 +6,7 @@ import { ArrowUpRight, X } from 'lucide-react'
 import inspireLogo from '../assets/logo-inspire.svg'
 import InspirePopupChart from './InspirePopupChart'
 import './InspirePopup.css'
+import { NEWSLETTER_CONSENT_REQUIRED_MESSAGE, hasNewsletterConsent } from './newsletterConsent'
 
 const DISMISSED_UNTIL = 'otimiza:inspire-popup:dismissed-until'
 const SEEN = 'otimiza:inspire-popup:seen'
@@ -22,6 +23,7 @@ function isSuppressed() {
 export default function InspirePopup() {
   const { pathname, search } = useLocation()
   const titleId = useId()
+  const statusId = useId()
   const [visiblePath, setVisiblePath] = useState(null)
   const shown = useRef(false)
   const submitting = useRef(false)
@@ -79,13 +81,17 @@ export default function InspirePopup() {
 
   async function subscribe(event) {
     event.preventDefault()
+    if (submitting.current) return
+    const form = event.currentTarget
+    if (!form.reportValidity()) return
+    if (!hasNewsletterConsent(form)) {
+      setStatus({ type: 'error', field: 'consent', message: NEWSLETTER_CONSENT_REQUIRED_MESSAGE })
+      return
+    }
     if (!security.token) {
       setStatus({ type: 'error', message: 'Aguarde ou conclua a verificação de segurança antes de enviar.' })
       return
     }
-    if (submitting.current) return
-    const form = event.currentTarget
-    if (!form.reportValidity()) return
     const data = new FormData(form)
     submitting.current = true
     setStatus({ type: 'loading', message: '' })
@@ -93,7 +99,7 @@ export default function InspirePopup() {
       const response = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ turnstileToken: security.token, email: data.get('email'), consent: true, source: 'inspire-popup', company: data.get('company') }),
+        body: JSON.stringify({ turnstileToken: security.token, email: data.get('email'), consent: data.get('consent') === 'on', source: 'inspire-popup', company: data.get('company') }),
       })
       const result = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(result.error || 'Não foi possível assinar agora. Tente novamente.')
@@ -135,8 +141,20 @@ export default function InspirePopup() {
                 {status.type === 'loading' ? 'Assinando…' : 'QUERO PARTICIPAR'} <ArrowUpRight size={17} aria-hidden="true" />
               </button>
             </div>
+            <label className="inspire-popup__consent">
+              <input
+                type="checkbox"
+                name="consent"
+                aria-required="true"
+                aria-invalid={status.field === 'consent' || undefined}
+                aria-describedby={status.field === 'consent' ? statusId : undefined}
+                disabled={status.type === 'loading'}
+                onChange={(event) => { if (event.target.checked && status.field === 'consent') setStatus({ type: 'idle', message: '' }) }}
+              />
+              <span>Aceito receber a newsletter Inspire e comunicações da Otimiza.</span>
+            </label>
             <label className="contact-honeypot" aria-hidden="true">Empresa<input name="company" tabIndex={-1} autoComplete="off" /></label>
-            {status.type === 'error' && <p className="inspire-popup__status" role="alert">{status.message}</p>}
+            {status.type === 'error' && <p id={statusId} className="inspire-popup__status" role="alert">{status.message}</p>}
           </form>
         )}
         <p className="inspire-popup__fine">*Você pode cancelar sua inscrição a qualquer momento.</p>

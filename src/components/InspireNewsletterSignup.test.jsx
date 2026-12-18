@@ -38,6 +38,16 @@ describe('InspireNewsletterSignup', () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ name: 'Maria Oliveira', consent: true, source: 'otimiza-inspire-sidebar' })
   })
 
+  it('sends nothing and shows an alert when consent is not checked', async () => {
+    render(<MemoryRouter><InspireNewsletterSignup /></MemoryRouter>)
+    fireEvent.change(screen.getByPlaceholderText('Nome'), { target: { value: 'Maria Oliveira' } })
+    fireEvent.change(screen.getByPlaceholderText('Email'), { target: { value: 'reader@example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Assinar newsletter' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('marque a caixa de aceite')
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.getByRole('checkbox', { name: /newsletter Inspire/i })).toHaveAttribute('aria-invalid', 'true')
+  })
+
   it('opens the shared contact dialog without article context and sends a message to the newsroom', async () => {
     render(
       <MemoryRouter>

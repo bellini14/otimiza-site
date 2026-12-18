@@ -88,6 +88,19 @@ describe('Inspire newsletter CTA', () => {
     expect(screen.getByRole('button', { name: 'Assinar newsletter' })).toHaveAttribute('data-inspire-tooltip', 'Assinar newsletter')
   })
 
+  it('sends nothing and shows an alert when consent is not checked', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    window.history.pushState({}, '', '/inspire/newsletter')
+    render(<App />)
+    await screen.findByRole('checkbox', { name: /newsletter Inspire e comunicações da Otimiza/i })
+    fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Maria' } })
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'maria@example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Assinar newsletter' }))
+    expect(await screen.findByText(/marque a caixa de aceite/)).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalledWith('/api/newsletter', expect.anything())
+  })
+
   it('requires consent and submits the dedicated newsletter source', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: vi.fn().mockResolvedValue({ message: 'Inscrição confirmada.' }) })
     vi.stubGlobal('fetch', fetchMock)

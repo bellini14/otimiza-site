@@ -45,6 +45,12 @@
   outline-offset: 3px;
 }
 
+.inspire-newsletter__consent input[aria-invalid="true"],
+.inspire-sidebar__newsletter-consent input[aria-invalid="true"] {
+  outline: 2px solid #e62451;
+  outline-offset: 2px;
+}
+
 .contact-form__consent a,
 .inspire-newsletter__consent a,
 .inspire-sidebar__newsletter-consent a,

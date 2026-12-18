@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ChevronRight, X } from 'lucide-react'
 import PostArticleContactPanel from './PostArticleContactPanel'
+import { NEWSLETTER_CONSENT_REQUIRED_MESSAGE, hasNewsletterConsent } from './newsletterConsent'
 
 const EXPEDIENTE_CREDITS = [
   { role: <>Fundadora <em>(in memoriam)</em></>, key: 'fundadora', name: 'Silvana Tiburi Bettiol' },
@@ -44,14 +45,20 @@ function InspireNewsletterSignup() {
   }, [isExpedienteOpen])
   const security = useFormSecurity()
   const isSubmitting = status.type === 'loading'
+  const consentMissing = status.field === 'consent'
+  const statusId = useId()
 
   async function handleSubmit(event) {
     event.preventDefault()
+    const form = event.currentTarget
+    if (!hasNewsletterConsent(form)) {
+      setStatus({ type: 'error', field: 'consent', message: NEWSLETTER_CONSENT_REQUIRED_MESSAGE })
+      return
+    }
     if (!security.token) {
       setStatus({ type: 'error', message: 'Aguarde ou conclua a verificação de segurança antes de enviar.' })
       return
     }
-    const form = event.currentTarget
     const data = new FormData(form)
     setStatus({ type: 'loading', message: 'Assinando…' })
     try {
@@ -101,7 +108,14 @@ function InspireNewsletterSignup() {
         </label>
 
         <label className="inspire-sidebar__newsletter-consent">
-          <input type="checkbox" name="consent" required />
+          <input
+            type="checkbox"
+            name="consent"
+            aria-required="true"
+            aria-invalid={consentMissing || undefined}
+            aria-describedby={consentMissing ? statusId : undefined}
+            onChange={(event) => { if (event.target.checked && consentMissing) setStatus({ type: 'idle', message: '' }) }}
+          />
           <span>Aceito receber a newsletter Inspire e comunicações da Otimiza. Saiba mais em <Link to="/politica-de-privacidade">Política de Privacidade</Link>.</span>
         </label>
         <label className="contact-honeypot" aria-hidden="true"><span>Empresa</span><input name="company" tabIndex="-1" autoComplete="off" /></label>
@@ -114,7 +128,7 @@ function InspireNewsletterSignup() {
         >
           {isSubmitting ? 'Assinando…' : 'Assinar newsletter'}
         </button>
-        {status.message ? <p className={`inspire-sidebar__newsletter-status inspire-sidebar__newsletter-status--${status.type}`} role={status.type === 'error' ? 'alert' : 'status'} aria-live="polite">{status.message}</p> : null}
+        {status.message ? <p id={statusId} className={`inspire-sidebar__newsletter-status inspire-sidebar__newsletter-status--${status.type}`} role={status.type === 'error' ? 'alert' : 'status'} aria-live="polite">{status.message}</p> : null}
       </form>
 
       <section

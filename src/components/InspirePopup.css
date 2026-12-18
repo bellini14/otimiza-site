@@ -52,6 +52,10 @@
 .inspire-popup__close:focus-visible, .inspire-popup__link:focus-visible, .inspire-popup__privacy:focus-visible { outline: 2px solid #e62451; outline-offset: -3px; }
 .inspire-popup button:disabled { opacity: .65; cursor: wait; }
 .inspire-popup__fine { margin: 18px 0 2px; font-size: 13px; line-height: 1.5; }
+.inspire-popup__consent { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: 10px; align-items: start; margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: #414c5b; cursor: pointer; }
+.inspire-popup__consent input { width: 1rem; height: 1rem; margin: 2px 0 0; accent-color: #303c4c; cursor: pointer; }
+.inspire-popup__consent input:focus-visible { outline: 2px solid #e62451; outline-offset: 3px; }
+.inspire-popup__consent input[aria-invalid="true"] { outline: 2px solid #e62451; outline-offset: 2px; }
 .inspire-popup__privacy { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; line-height: 1.5; text-decoration: underline; text-underline-offset: 3px; }
 .inspire-popup__status { margin: 16px 0 0; font-size: 16px; line-height: 1.5; }
 .inspire-popup__brandline,
