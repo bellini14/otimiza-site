@@ -10,6 +10,11 @@ export const NEWSLETTER_SOURCES = new Set([
 
 export const GUIDE_LEAD_SOURCE = 'otimiza-guia-de-conduta'
 
+// Tag fixa aplicada a toda inscrição no Inspire. A segmentação do Inspire no RD
+// filtra por ela, então novos formulários entram no envio sem ajuste no RD.
+// As tags de uma conversão são somadas às que o contato já tem; nada é removido.
+export const INSPIRE_SUBSCRIBER_TAG = 'assinante-inspire'
+
 export class RDStationConfigurationError extends Error {
   constructor(message = 'RD Station is not configured.') {
     super(message)
@@ -37,7 +42,7 @@ export async function sendNewsletterConversion(
   const payload = {
     conversion_identifier: source,
     email,
-    ...(source === 'inspire-popup' ? { tags: ['inspire-popup'] } : {}),
+    tags: source === 'inspire-popup' ? [INSPIRE_SUBSCRIBER_TAG, 'inspire-popup'] : [INSPIRE_SUBSCRIBER_TAG],
     ...(name?.trim() ? { name: name.trim() } : {}),
     legal_bases: [{ category: 'communications', type: 'consent', status: 'granted' }],
   }

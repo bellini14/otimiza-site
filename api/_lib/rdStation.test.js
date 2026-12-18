@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  INSPIRE_SUBSCRIBER_TAG,
   NEWSLETTER_SOURCES,
   RDStationConfigurationError,
   RDStationProviderError,
@@ -25,8 +26,18 @@ describe('RD Station conversion adapter', () => {
     const fetchImpl = vi.fn().mockResolvedValue({ ok: true })
     await sendNewsletterConversion({ email: 'reader@example.com', source: 'inspire-popup' }, { env: { RD_STATION_API_KEY: apiKey }, fetchImpl })
     const payload = JSON.parse(fetchImpl.mock.calls[0][1].body).payload
-    expect(payload).toMatchObject({ conversion_identifier: 'inspire-popup', tags: ['inspire-popup'] })
+    expect(payload).toMatchObject({ conversion_identifier: 'inspire-popup', tags: ['assinante-inspire', 'inspire-popup'] })
     expect(payload).not.toHaveProperty('name')
+  })
+
+  it('tags every newsletter source with the fixed Inspire subscriber tag', async () => {
+    expect(INSPIRE_SUBSCRIBER_TAG).toBe('assinante-inspire')
+    for (const source of NEWSLETTER_SOURCES) {
+      const fetchImpl = vi.fn().mockResolvedValue({ ok: true })
+      await sendNewsletterConversion({ email: 'reader@example.com', name: 'Ana', source }, { env: { RD_STATION_API_KEY: apiKey }, fetchImpl })
+      const payload = JSON.parse(fetchImpl.mock.calls[0][1].body).payload
+      expect(payload.tags).toContain(INSPIRE_SUBSCRIBER_TAG)
+    }
   })
 
   it('sends a minimal consent conversion without leaking unrelated data', async () => {
@@ -49,6 +60,7 @@ describe('RD Station conversion adapter', () => {
         conversion_identifier: 'otimiza-inspire-newsletter-page',
         email: 'reader@example.com',
         name: 'Maria Leitora',
+        tags: ['assinante-inspire'],
         legal_bases: [{ category: 'communications', type: 'consent', status: 'granted' }],
       },
     })
